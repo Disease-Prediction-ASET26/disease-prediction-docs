@@ -2,7 +2,8 @@
 
 This page records the non-functional tests run against the backend service
 (`disease-prediction-be`) and their results. The tests measure how the running
-system behaves under load and how it reacts to a database outage, rather than
+system behaves under load and how it reacts to a database outage, and they
+include the security scans of dependencies and container images, rather than
 whether individual features are correct.
 
 All runs used a local environment: the backend on `http://localhost:8080`,
@@ -19,6 +20,7 @@ latency, throughput, and stability.
 | --- | --- | --- |
 | Health endpoint load and stress | Load / stress | Passed all thresholds |
 | Database outage and restore | Recovery | Application survived and recovered |
+| Dependency and image scans | Security | No known vulnerabilities |
 
 ## Load and stress test
 
@@ -92,3 +94,27 @@ measuring request-level database behavior. Connection-pool recovery is confirmed
 from the pool's own logs. A stronger version of this test would call an
 authenticated, database-backed endpoint during the outage to measure
 request-level failures and recovery; that requires a valid session token.
+
+## Security scanning
+
+These scans check dependencies and container images for known vulnerabilities
+(CVEs). They mirror the checks the CI pipeline runs: OWASP Dependency-Check and
+`pip-audit` for Python, `npm audit` for the frontend, and a Trivy image scan for
+each container. The dependency scans run against manifests and need no running
+service.
+
+| Target | Tool | Result |
+| --- | --- | --- |
+| AI dependencies (`disease-prediction-ai`) | pip-audit | 0 vulnerabilities |
+| Frontend dependencies (`disease-prediction-fe`) | npm audit | 0 vulnerabilities |
+| Backend runtime image (`disease-prediction-be`) | Trivy | 0 HIGH / CRITICAL |
+| Frontend runtime image (`disease-prediction-fe`) | Trivy | 0 HIGH / CRITICAL |
+
+- **AI dependencies:** `pip-audit` against `requirements.txt` (83 resolved
+  packages), checked against the PyPI advisory / OSV database. No known
+  vulnerabilities.
+- **Frontend dependencies:** `npm audit`. No known vulnerabilities at any
+  severity.
+- **Container images:** Trivy, HIGH and CRITICAL with fixed findings only (the
+  same gate the CI container scan applies). The backend and frontend runtime
+  images report 0 findings.
