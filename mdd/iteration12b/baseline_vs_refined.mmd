@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph BEFORE["Baseline (before Iteration 12)"]
+        direction TB
+        B1["AI maps disease -> specialty, but the backend<br/>drops the specialty: it never reaches a report"]:::problem
+        B2["Every report is created DRAFT and stays DRAFT.<br/>No routing, no doctor link"]:::problem
+        B3["No doctor-facing API. StoredReport, Doctor and<br/>the observer classes are scaffolding only"]:::problem
+        B4["One-way: the patient never gets a specialist's reply"]:::problem
+    end
+    subgraph AFTER["Refined (Iteration 12, FR-P4 + FR-D1)"]
+        direction TB
+        A1["Backend relays specialty on every prediction"]
+        A2["A final assessment routes its report to a verified<br/>doctor whose specialty matches (DRAFT -> SENT)"]
+        A3["Doctor inbox API: list, open (-> OPENED),<br/>review with clinical notes (-> REVIEWED)"]
+        A4["Two-way: the patient reads the doctor's specialty,<br/>review time and clinical notes back"]
+        A1 --> A2 --> A3 --> A4
+    end
+    BEFORE ==>|"relay specialty, route by it, add the doctor inbox, return notes"| AFTER
+    classDef problem fill:#ffe0e0,stroke:#c0392b,color:#7b1e14;
