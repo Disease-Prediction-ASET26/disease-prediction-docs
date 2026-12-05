@@ -1,0 +1,41 @@
+sequenceDiagram
+    autonumber
+    actor Patient
+    participant FE as Web App (React)
+    participant BE as Backend (Spring Boot)
+    participant AI as Prediction Service (Python)
+    participant DB as Database
+    actor Doctor
+
+    Patient->>FE: Submit assessment
+    FE->>BE: POST /api/assessments
+    BE->>AI: POST /predict
+    AI->>AI: Predict + map disease -> specialty
+    AI-->>BE: predictions (each with specialty)
+    BE->>BE: Store assessment + DRAFT report
+    alt assessment is final
+        BE->>DB: find verified doctor by top specialty
+        DB-->>BE: matching doctor (or none)
+        alt a doctor matches
+            BE->>BE: report.sendTo(doctor) (DRAFT -> SENT)
+        else no match
+            BE->>BE: report stays DRAFT
+        end
+    end
+    BE-->>FE: AssessmentResponse
+
+    Note over Doctor,BE: Later, the specialist works their inbox
+    Doctor->>BE: GET /api/doctor/reports
+    BE-->>Doctor: reports routed to them (SENT/OPENED/REVIEWED)
+    Doctor->>BE: GET /api/doctor/reports/{id}
+    BE->>BE: report.open() (SENT -> OPENED)
+    BE-->>Doctor: symptoms + prediction result
+    Doctor->>BE: POST /api/doctor/reports/{id}/review (clinical notes)
+    BE->>BE: report.review(notes) (-> REVIEWED)
+    BE-->>Doctor: REVIEWED
+
+    Note over Patient,BE: The loop closes back to the patient
+    Patient->>FE: Open assessment
+    FE->>BE: GET /api/assessments/{id}
+    BE-->>FE: report.status=REVIEWED, doctorSpecialty, clinicalNotes
+    FE-->>Patient: The specialist's response

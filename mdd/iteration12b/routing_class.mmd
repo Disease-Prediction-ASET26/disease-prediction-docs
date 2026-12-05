@@ -1,0 +1,58 @@
+classDiagram
+    namespace Backend_Java {
+        class AssessmentApiService {
+            +runAssessment(AssessmentRequest) AssessmentResponse
+            +continueAssessment(FollowupRequest) AssessmentResponse
+            +getAssessment(UUID) AssessmentDetail
+        }
+        class AssessmentHistoryService {
+            +create(...) StoredAssessment
+            +recordFollowUp(...) StoredAssessment
+            +loadWithReport(UUID) StoredAssessment
+        }
+        class ReportRoutingService {
+            +route(StoredAssessment, PredictionResult) void
+            -topSpecialty(PredictionResult) String
+            -pickDoctor(String) Doctor
+        }
+        class DoctorInboxService {
+            +listReports() DoctorReportSummary[]
+            +openReport(UUID) DoctorReportDetail
+            +reviewReport(UUID, ReviewReportRequest) DoctorReportDetail
+        }
+        class StoredReport {
+            +status ReportStatus
+            +sendTo(Doctor, when) void
+            +open() void
+            +review(notes, when) void
+        }
+        class StoredAssessment {
+            +report StoredReport
+        }
+        class Doctor {
+            +specialty String
+            +verified boolean
+        }
+        class DoctorRepository {
+            +findBySpecialtyAndVerifiedTrue(String) Doctor[]
+        }
+        class StoredReportRepository {
+            +findByDoctorIdOrderByCreatedAtDesc(UUID) StoredReport[]
+            +findByIdAndDoctorId(UUID, UUID) StoredReport
+        }
+    }
+    namespace PredictionService_Python {
+        class SpecialtyMapper {
+            +specialty_for(disease) String
+        }
+    }
+
+    AssessmentApiService --> AssessmentHistoryService
+    AssessmentHistoryService --> ReportRoutingService : route when final
+    ReportRoutingService --> DoctorRepository : find verified by specialty
+    ReportRoutingService --> StoredReport : sendTo (DRAFT->SENT)
+    StoredAssessment --> StoredReport : owns
+    StoredReport --> Doctor : routed to
+    DoctorInboxService --> StoredReportRepository
+    DoctorInboxService --> StoredReport : open / review
+    SpecialtyMapper ..> ReportRoutingService : specialty on each prediction

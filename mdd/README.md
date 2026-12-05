@@ -18,6 +18,7 @@ keeps the editable source. See `MDD_ITERATIONS.md` and `MDD_ITERATIONS_FE_PLAN.m
 | 9b — Adaptive follow-up questions (AI + backend + React) | `iteration9b/` | `followup_class`, `followup_sequence`, `baseline_vs_refined` |
 | 9c — Red-flag urgency: ambulance vs doctor (AI + backend + React) | `iteration9c/` | `urgency_class`, `urgency_sequence`, `baseline_vs_refined` |
 | 12a — Pocket Doc app shell and role workspaces (React), first part of roadmap Iteration 12 | `iteration12a/` | `app_shell_class`, `workspace_routing`, `baseline_vs_refined` |
+| 12b — Specialty routing and the doctor inbox (AI + backend) | `iteration12b/` | `routing_class`, `routing_sequence`, `baseline_vs_refined` |
 | Roadmap — planned iterations 5–13 | `roadmap/` | `roadmap.png` |
 
 Iterations 8,
