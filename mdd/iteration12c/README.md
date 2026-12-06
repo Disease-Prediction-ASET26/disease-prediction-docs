@@ -413,7 +413,8 @@ flowchart TB
    patients. *Done: 191 backend tests pass (17 new).*
 2. **Backend: email.** `spring-boot-starter-mail`, `EmailSender`, `SmtpEmailSender`. Configuration from
    `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` and `APP_PUBLIC_URL`
-   (for the link), with Mailpit defaults in `compose.yaml` and `.env.example`.
+   (for the link), with Mailpit defaults in `compose.yaml` and `.env.example`. *Done, except
+   `APP_PUBLIC_URL`, which comes with the invitations; 198 backend tests pass.*
 3. **Backend: invitations.** `admin-api.yaml` (invitation part), `UserInvitation`, `InvitationService`,
    `InvitationEmailListener`, `POST /api/me/invitation`, `BootstrapAdminInitializer`,
    `ADMIN_BOOTSTRAP_EMAIL` and `INVITATION_VALIDITY` (default `7d`).
