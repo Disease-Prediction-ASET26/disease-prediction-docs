@@ -12,7 +12,7 @@ access audit and an overview. The first admin comes from configuration.
 - **Builds on:** Iteration 5 (users, `doctors.is_verified`), Iteration 6 (Hanko identity, roles in
   the app database, the access guard and audit trail), Iteration 12a (admin workspace with empty
   states) and Iteration 12b (routing to verified doctors).
-- **Lives in:** `disease-prediction-be` (contract, migration `V7`, services), `disease-prediction-fe`
+- **Lives in:** `disease-prediction-be` (contracts, migrations `V7` and later, services), `disease-prediction-fe`
   (admin pages, invitation flow), `disease-prediction-gitops` (SMTP secret and configuration).
 - **Status:** Steps 1–3 designed. Steps 4–6 are filled in after implementation.
 - **Out of scope:** GDPR deletion and export requests (needs Right to be Forgotten), the AI model
@@ -114,10 +114,11 @@ All `/api/admin/**` endpoints require the `ADMIN` role in `SecurityConfig`. The 
 
 ### Data model (`admin_er.mmd`)
 
-Migration `V7` adds `users.status` (default `ACTIVE`), the append-only `account_status_events`
-history (the same pattern as `consents`) and `user_invitations`. A partial unique index allows one
-`PENDING` invitation per lower-cased email. `V7` also adds the new admin resource types to the audit
-`CHECK` constraint (`V6` already fixed it for `REPORT`, see Step 6).
+Each backend step adds its own migration. `V7` adds `users.status` (default `ACTIVE`) and the
+append-only `account_status_events` history (the same pattern as `consents`); a deactivation row
+must have a reason. The invitations step adds `user_invitations`, with a partial unique index that
+allows one `PENDING` invitation per lower-cased email. The admin operations step adds its resource
+types to the audit `CHECK` constraint (`V6` already fixed it for `REPORT`, see Step 6).
 
 ```mermaid
 erDiagram
@@ -408,16 +409,17 @@ flowchart TB
 
 1. **Backend: data and status.** `V7`; `AccountStatus`, `AccountStatusEvent`, `User.deactivate` and
    `reactivate`; `RoleAuthoritiesConverter` and `AccountStatusFilter`; `GET /api/me` returns `status`
-   and `doctorVerified`; routing requires `ACTIVE`; the new `ResourceType` values; the doctor inbox
-   skips reports of deactivated patients; deactivating a doctor hands on their open reports.
+   and `doctorVerified`; routing requires `ACTIVE`; the doctor inbox skips reports of deactivated
+   patients. *Done: 191 backend tests pass (17 new).*
 2. **Backend: email.** `spring-boot-starter-mail`, `EmailSender`, `SmtpEmailSender`. Configuration from
    `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM_ADDRESS` and `APP_PUBLIC_URL`
    (for the link), with Mailpit defaults in `compose.yaml` and `.env.example`.
 3. **Backend: invitations.** `admin-api.yaml` (invitation part), `UserInvitation`, `InvitationService`,
    `InvitationEmailListener`, `POST /api/me/invitation`, `BootstrapAdminInitializer`,
    `ADMIN_BOOTSTRAP_EMAIL` and `INVITATION_VALIDITY` (default `7d`).
-4. **Backend: admin operations and views.** Deactivate, reactivate, verify, users, audit events,
-   overview. Every operation carries `@AuditedAccess`.
+4. **Backend: admin operations and views.** Deactivate (handing on the doctor's open reports, and
+   the last-admin rule), reactivate, verify, users, audit events, overview. Every operation carries
+   `@AuditedAccess` with the new `ResourceType` values.
 5. **Frontend.** Admin Overview, Doctors, Users and Access audit pages replace the 12a empty states;
    `/invite/:token`; "Account deactivated" and "Waiting for verification" screens.
 6. **GitOps.** The backend's own SMTP credential as an ExternalSecret (separate from Hanko's in
@@ -446,7 +448,7 @@ flowchart TB
 - Every admin action writes an audit row, and doctor inbox reads are audited (fixed by `V6`, Step 6).
 - No admin response contains symptoms, predictions, reports or clinical notes.
 
-Tests: Testcontainers for `V7` and the end-to-end flows above, unit tests for the `UserInvitation` and
+Tests: Testcontainers for the new migrations and the end-to-end flows above, unit tests for the `UserInvitation` and
 account state machines, a mocked `EmailSender` plus one test against a Mailpit container, and frontend
 integration tests with MSW for each admin page and the invitation flow.
 
