@@ -1,0 +1,103 @@
+classDiagram
+    namespace Web {
+        class AdminController {
+            +invite(InvitationRequest) Invitation
+            +listInvitations(status) Invitation[]
+            +resend(id) Invitation
+            +revoke(id) Invitation
+            +listUsers(role, status, q, page) UserPage
+            +deactivate(id, reason) AdminUser
+            +reactivate(id) AdminUser
+            +verifyDoctor(id) AdminUser
+            +listAuditEvents(filter, page) AuditPage
+            +overview() AdminOverview
+        }
+        class ProfileController {
+            +acceptInvitation(token, licenseNumber) Profile
+        }
+    }
+    namespace Services {
+        class InvitationService {
+            +invite(email, fullName, role, specialty) UserInvitation
+            +resend(id) UserInvitation
+            +revoke(id) UserInvitation
+            +accept(token, licenseNumber) User
+        }
+        class AccountStatusService {
+            +deactivate(userId, reason) User
+            +reactivate(userId) User
+            -requireAnotherActiveAdmin(User) void
+        }
+        class DoctorVerificationService {
+            +verify(doctorId) Doctor
+        }
+        class AdminQueryService {
+            +users(filter, page) UserPage
+            +auditEvents(filter, page) AuditPage
+            +overview() AdminOverview
+        }
+        class BootstrapAdminInitializer {
+            +onApplicationReady() void
+        }
+    }
+    namespace Security {
+        class RoleAuthoritiesConverter {
+            +convert(Jwt) JwtAuthenticationToken
+        }
+        class AccountStatusFilter {
+            +doFilter(request) void
+        }
+    }
+    namespace Mail {
+        class EmailSender {
+            <<interface>>
+            +send(EmailMessage) void
+        }
+        class SmtpEmailSender
+        class InvitationEmailListener {
+            +onInvitationIssued(InvitationIssued) void
+        }
+    }
+    namespace Domain {
+        class User {
+            <<abstract>>
+            +status AccountStatus
+            +deactivate(reason, by) AccountStatusEvent
+            +reactivate(by) AccountStatusEvent
+            +isActive() boolean
+        }
+        class Administrator {
+            +verifyDoctor(Doctor) void
+        }
+        class Doctor {
+            +specialty String
+            +verified boolean
+        }
+        class UserInvitation {
+            +status InvitationStatus
+            +issueToken(now, validity) String
+            +accept(email, now) void
+            +revoke() void
+            +isExpired(now) boolean
+        }
+        class AccountStatusEvent
+    }
+
+    AdminController --> InvitationService
+    AdminController --> AccountStatusService
+    AdminController --> DoctorVerificationService
+    AdminController --> AdminQueryService
+    ProfileController --> InvitationService : accept
+    InvitationService --> UserInvitation
+    InvitationService ..> InvitationEmailListener : InvitationIssued (after commit)
+    BootstrapAdminInitializer --> InvitationService : first ADMIN invitation
+    InvitationEmailListener --> EmailSender
+    SmtpEmailSender ..|> EmailSender
+    AccountStatusService --> User
+    User "1" *-- "0..*" AccountStatusEvent : history
+    User <|-- Administrator
+    User <|-- Doctor
+    DoctorVerificationService --> Administrator : verifyDoctor
+    Administrator ..> Doctor : markVerified
+    RoleAuthoritiesConverter ..> User : role only when ACTIVE
+    AccountStatusFilter ..> User : 403 account-deactivated

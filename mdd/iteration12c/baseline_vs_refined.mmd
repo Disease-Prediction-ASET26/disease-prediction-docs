@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph BEFORE["Baseline (after Iterations 12a and 12b)"]
+        direction TB
+        B1["Every new account becomes a patient.<br/>Doctors and admins can only be inserted by hand"]:::problem
+        B2["doctors.is_verified exists, but nothing sets it:<br/>routing (12b) finds no doctor in practice"]:::problem
+        B3["No way to block an account"]:::problem
+        B4["The access audit is readable only in the database,<br/>and V3 rejects REPORT rows from the doctor inbox"]:::problem
+        B5["Admin workspace (12a) shows empty states only"]:::problem
+    end
+    subgraph AFTER["Refined (Iteration 12c, admin console)"]
+        direction TB
+        A1["First admin from configuration (bootstrap invitation)"]
+        A2["Admins invite doctors and other admins by email:<br/>single-use token plus verified email match"]
+        A3["Admins verify doctors: verified doctors receive reports"]
+        A4["Admins deactivate and reactivate accounts with a reason.<br/>Never yourself, never the last admin"]
+        A5["Admins read users, the access audit and an overview,<br/>never health data"]
+        A1 --> A2 --> A3
+        A2 --> A4
+        A2 --> A5
+    end
+    BEFORE ==>|"add invitations, account status and admin read APIs"| AFTER
+    classDef problem fill:#ffe0e0,stroke:#c0392b,color:#7b1e14;

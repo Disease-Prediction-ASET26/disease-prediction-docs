@@ -1,0 +1,49 @@
+erDiagram
+    users ||--o| patients : "is a"
+    users ||--o| doctors : "is a"
+    users ||--o| administrators : "is a"
+    users ||--o{ account_status_events : "status history"
+    administrators |o--o{ account_status_events : "changed by"
+    administrators |o--o{ user_invitations : "invited by"
+    users |o--o| user_invitations : "accepted as"
+
+    users {
+        UUID id PK
+        VARCHAR identity_id UK "Hanko user id"
+        VARCHAR email
+        VARCHAR full_name "encrypted"
+        VARCHAR role "PATIENT, DOCTOR, ADMIN"
+        VARCHAR status "NEW: ACTIVE, DEACTIVATED"
+        TIMESTAMPTZ created_at
+    }
+    doctors {
+        UUID user_id PK, FK
+        VARCHAR specialty "one of the AI specialties"
+        VARCHAR license_number UK
+        BOOLEAN is_verified "set by an admin"
+    }
+    administrators {
+        UUID user_id PK, FK
+    }
+    account_status_events {
+        UUID id PK
+        UUID user_id FK
+        VARCHAR status "ACTIVE, DEACTIVATED"
+        VARCHAR reason "encrypted, required to deactivate"
+        UUID changed_by FK "admin"
+        TIMESTAMPTZ changed_at
+    }
+    user_invitations {
+        UUID id PK
+        VARCHAR email "matched case-insensitively"
+        VARCHAR full_name "encrypted"
+        VARCHAR role "DOCTOR, ADMIN"
+        VARCHAR specialty "doctors only"
+        VARCHAR token_hash UK "SHA-256, the token is never stored"
+        VARCHAR status "PENDING, ACCEPTED, REVOKED"
+        UUID invited_by FK "null for the bootstrap invitation"
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ accepted_at
+        UUID accepted_user_id FK
+    }

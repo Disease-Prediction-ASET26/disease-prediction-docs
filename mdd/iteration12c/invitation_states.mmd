@@ -1,0 +1,17 @@
+stateDiagram-v2
+    direction LR
+    [*] --> PENDING : admin invites, or bootstrap at startup
+    PENDING --> ACCEPTED : token valid and verified email matches
+    PENDING --> REVOKED : admin revokes
+    PENDING --> EXPIRED : expires_at passes
+    EXPIRED --> PENDING : admin resends (new token, new expiry)
+    ACCEPTED --> [*]
+    REVOKED --> [*]
+    note right of PENDING
+        Resend replaces the token hash and the expiry.
+        The old link stops working.
+    end note
+    note right of EXPIRED
+        Not stored: the API reports PENDING
+        with expires_at in the past as EXPIRED.
+    end note

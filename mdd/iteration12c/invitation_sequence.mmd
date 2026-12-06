@@ -1,0 +1,47 @@
+sequenceDiagram
+    autonumber
+    actor Admin
+    participant FE as Web App (React)
+    participant BE as Backend (Spring Boot)
+    participant DB as Database
+    participant Mail as Email (Mailpit / OCI Email Delivery)
+    participant Hanko
+    actor Doctor
+
+    Admin->>FE: Invite doctor (email, name, specialty)
+    FE->>BE: POST /api/admin/invitations
+    BE->>DB: Any user or pending invitation for this email?
+    alt email already used
+        BE-->>FE: 409 account-exists or invitation-exists
+    else free
+        BE->>BE: Random token, keep only its SHA-256 hash
+        BE->>DB: Save invitation (PENDING, expires in 7 days)
+        BE-->>FE: 201 Invitation (no token in the response)
+        Note over BE,Mail: After the transaction commits
+        BE->>Mail: Invitation email with /invite/{token}
+        Mail-->>Doctor: Email
+    end
+
+    Doctor->>FE: Open /invite/{token}
+    FE->>FE: Keep the token in sessionStorage
+    FE->>Hanko: Sign up or sign in with the invited email
+    Hanko-->>Doctor: Passcode email
+    Doctor->>Hanko: Passcode
+    Hanko-->>FE: Session JWT (email verified)
+    Doctor->>FE: Licence number
+    FE->>BE: POST /api/me/invitation {token, licenseNumber}
+    BE->>DB: Find invitation by token hash
+    alt unknown, used, revoked or expired
+        BE-->>FE: 400 invitation-invalid
+    else verified email differs from the invited email
+        BE-->>FE: 403 invitation-email-mismatch
+    else valid
+        BE->>DB: Create Doctor (unverified), invitation ACCEPTED
+        BE-->>FE: Profile (role DOCTOR, doctorVerified false)
+        FE-->>Doctor: "Waiting for verification"
+    end
+
+    Admin->>FE: Verify doctor
+    FE->>BE: POST /api/admin/doctors/{id}/verify
+    BE->>DB: doctors.is_verified = true (audited)
+    Note over BE,DB: From now on, Iteration 12b routes matching reports to this doctor

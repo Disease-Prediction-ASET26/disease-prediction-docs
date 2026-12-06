@@ -1,0 +1,14 @@
+stateDiagram-v2
+    direction LR
+    [*] --> ACTIVE : profile created (patient onboarding or accepted invitation)
+    ACTIVE --> DEACTIVATED : admin deactivates, reason required
+    DEACTIVATED --> ACTIVE : admin reactivates
+    note right of ACTIVE
+        Doctors also carry is_verified (false, then true by an admin).
+        Report routing needs ACTIVE and verified.
+    end note
+    note right of DEACTIVATED
+        Data is kept. Every request except GET /api/me
+        gets 403 account-deactivated.
+        Refused for your own account and for the last active admin.
+    end note
