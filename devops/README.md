@@ -60,6 +60,14 @@ separate approved classifier pin. Follow the
 [model release guide](https://github.com/Disease-Prediction-ASET26/disease-prediction-ai#model-training-and-release)
 for training and promotion.
 
+On `develop`, workflow validation and secret scanning always run; application
+checks run only when their input paths change. Pushes to `main` and pull
+requests targeting `main` run every configured check. Production image versions
+and Git tags are generated from Conventional Commit messages, so routine
+releases do not require editing `package.json`, `pom.xml`, or `VERSION`. See the
+[shared CI guide](https://github.com/Disease-Prediction-ASET26/disease-prediction-ci/blob/main/README.md#container-images)
+for the version rules and tag lifecycle.
+
 The workflows merge a digest update after the GitOps checks pass and the change
 is verified. Argo CD then syncs the corresponding deployment. If a check fails,
 inspect the workflow and open pull request. These workflows need a GitHub App
