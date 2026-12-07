@@ -1,0 +1,90 @@
+classDiagram
+    namespace Annotations {
+        class Cached {
+            <<annotation>>
+            +cache String
+            +key String (SpEL)
+            +unless String (SpEL)
+        }
+        class EvictCache {
+            <<annotation, repeatable>>
+            +cache String
+            +key String (SpEL)
+            +allEntries boolean
+        }
+    }
+    namespace Aspects {
+        class CachingAspect {
+            <<aspect, @Around>>
+            +cache(call, cached) Object
+        }
+        class CacheEvictionAspect {
+            <<aspect, @AfterReturning>>
+            +evict(call, result) void
+            -schedule(cache, key) void
+        }
+    }
+    namespace Core {
+        class CacheRegistry {
+            +lookup(cache, key) Optional
+            +epoch(cache) long
+            +putIfCurrent(cache, key, value, epoch) boolean
+            +evict(cache, key, source) void
+            +evictAll(cache, source) void
+            +evictEverything(source) void
+            +statistics() CacheStatistics[]
+        }
+        class CacheKeyResolver {
+            +key(call, expression, result) String
+            +isTrue(call, expression, result) boolean
+        }
+        class ClusterCacheInvalidation {
+            <<SmartLifecycle>>
+            +announce(cache, key) void
+            -listen() void
+            ~apply(payload) void
+        }
+        class CacheProperties {
+            +caches Map~String, Spec~
+            +clusterInvalidation boolean
+        }
+        class CacheStatistics {
+            <<record>>
+            +hits, misses, size
+            +localEvictions, remoteEvictions
+            +resets, stalePutsRejected
+            +hitRate() double
+        }
+    }
+    namespace Use {
+        class IdentityDirectory {
+            +find(identityId) Optional~IdentitySnapshot~
+            +identityIdOf(userId) String
+        }
+        class IdentitySnapshot {
+            <<record>>
+            +userId UUID
+            +role UserRole
+            +status AccountStatus
+        }
+        class RoleAuthoritiesConverter
+        class AccountAdminService {
+            +deactivate(userId, request)
+            +reactivate(userId)
+        }
+    }
+
+    CachingAspect ..> Cached : enforces
+    CacheEvictionAspect ..> EvictCache : enforces
+    CachingAspect --> CacheRegistry
+    CachingAspect --> CacheKeyResolver
+    CacheEvictionAspect --> CacheRegistry
+    CacheEvictionAspect --> CacheKeyResolver
+    CacheEvictionAspect --> ClusterCacheInvalidation : announce
+    ClusterCacheInvalidation --> CacheRegistry : evict (remote)
+    CacheRegistry --> CacheProperties
+    CacheRegistry ..> CacheStatistics
+    IdentityDirectory ..> Cached : find()
+    IdentityDirectory --> IdentitySnapshot
+    AccountAdminService ..> EvictCache : deactivate(), reactivate()
+    RoleAuthoritiesConverter --> IdentityDirectory : every API request
