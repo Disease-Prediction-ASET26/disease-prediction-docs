@@ -99,8 +99,9 @@ All `/api/admin/**` endpoints require the `ADMIN` role in `SecurityConfig`. The 
 - **Deactivation is checked in one place.** `RoleAuthoritiesConverter` gives a deactivated user no role
   authority, and `AccountStatusFilter` answers `account-deactivated` for every request except
   `GET /api/me`. No endpoint repeats the check. The Hanko session stays valid; the backend refuses it.
-- **The last-admin rule holds under concurrency.** Deactivating an admin locks the active admin rows
-  (`SELECT … FOR UPDATE`) before counting, so two admins cannot deactivate each other at the same time.
+- **The last-admin rule holds under concurrency.** Deactivating an admin locks the active admins'
+  `users` rows in id order (`SELECT … ORDER BY id FOR UPDATE`) before counting, so two admins cannot
+  deactivate each other at the same time. Changing a patient's or doctor's status locks that row.
 - **Bootstrap runs once per environment.** On startup, if `ADMIN_BOOTSTRAP_EMAIL` is set and no active
   admin exists, the backend invites that address as the first admin. A PostgreSQL advisory lock
   serialises replicas, and a bootstrap invitation younger than 10 minutes is kept, so replicas
@@ -426,7 +427,7 @@ flowchart TB
    the invitee may correct their name when accepting. 216 backend tests pass.*
 4. **Backend: admin operations and views.** Deactivate (handing on the doctor's open reports, and
    the last-admin rule), reactivate, verify, users, audit events, overview. Every operation carries
-   `@AuditedAccess` with the new `ResourceType` values.
+   `@AuditedAccess` with the new `ResourceType` values. *Done: `V9`; 229 backend tests pass.*
 5. **Frontend.** Admin Overview, Doctors, Users and Access audit pages replace the 12a empty states;
    `/invite/:token`; "Account deactivated" and "Waiting for verification" screens.
 6. **GitOps.** The backend's own SMTP credential as an ExternalSecret (separate from Hanko's in
@@ -470,6 +471,15 @@ Filled in after implementation. One finding from modelling, already fixed:
   `fix/audit-report-resource-type`: `V6` adds `REPORT` to the constraint, a test checks that inbox
   calls write their rows, and another checks that every `AccessAction`, `ResourceType` and
   `AccessOutcome` value can be stored, so a new enum value without a migration now fails a test.
+
+- **An entity lock was not enough for the last-admin rule.** The first version locked the active
+  admins through the JPA entity. With JOINED inheritance that locks the `administrators` rows, and
+  when PostgreSQL rechecks a row it waited for, it does not see the new status in `users`. Two admins
+  deactivating each other at once both succeeded, which the concurrency test showed. The fix locks
+  the `users` rows directly.
+- **The user search runs in the application.** Names are encrypted, so the database cannot search
+  them. Filtering in the backend is fine for the expected number of accounts; a large user base
+  would need a searchable name index (for example a keyed hash of name parts).
 
 ## Decisions on reports when an account is deactivated
 
