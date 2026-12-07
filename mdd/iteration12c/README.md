@@ -429,7 +429,11 @@ flowchart TB
    the last-admin rule), reactivate, verify, users, audit events, overview. Every operation carries
    `@AuditedAccess` with the new `ResourceType` values. *Done: `V9`; 229 backend tests pass.*
 5. **Frontend.** Admin Overview, Doctors, Users and Access audit pages replace the 12a empty states;
-   `/invite/:token`; "Account deactivated" and "Waiting for verification" screens.
+   `/invite/:token`; "Account deactivated" and "Waiting for verification" screens. *Done on
+   `disease-prediction-fe` branch `feat/admin-console`: a new Invitations page in the admin
+   navigation; `/invite/:token` keeps the token in `sessionStorage` and leaves the address bar at
+   once, `/invite/accept` accepts it; patient onboarding sends an invitee there. 153 unit and 83
+   integration tests pass.*
 6. **GitOps.** The backend's own SMTP credential as an ExternalSecret (separate from Hanko's in
    `auth-system`), `ADMIN_BOOTSTRAP_EMAIL` and `APP_PUBLIC_URL` per environment, SMTP egress on port
    587 if a NetworkPolicy restricts it.
