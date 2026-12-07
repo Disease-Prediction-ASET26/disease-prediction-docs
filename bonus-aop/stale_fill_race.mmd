@@ -1,0 +1,14 @@
+sequenceDiagram
+    autonumber
+    participant R as Request (cache miss)
+    participant C as CacheRegistry
+    participant DB as PostgreSQL
+    participant E as Admin change + eviction
+
+    R->>C: epoch("identities") = 7
+    R->>DB: read user (status ACTIVE)
+    E->>DB: commit status DEACTIVATED
+    E->>C: evict(sub): epoch = 8
+    R->>C: putIfCurrent(sub, ACTIVE, epoch 7)
+    C-->>R: rejected (epoch is 8), counted as stalePutsRejected
+    Note over R,C: Without the epoch, the old ACTIVE value would be cached for the whole TTL

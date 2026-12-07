@@ -8,6 +8,7 @@ Use the code repositories for setup steps and operational procedures.
 | System and DevOps overview | [DevOps overview](devops/README.md) |
 | Design diagrams and patterns | [Design index](design/README.md) |
 | MDD iterations | [MDD documents and diagrams](mdd/README.md) |
+| Bonus AOP component (method cache) | [Bonus AOP](bonus-aop/README.md) |
 | Functional test results | [Functional tests](testing/functional-tests.md) |
 | Non-functional test results | [Non-functional tests](testing/non-functional-tests.md) |
 | BPMN and EMF models | [Model artifacts](models/README.md) |

@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor Patient
+    actor Admin
+    participant A as Backend replica A
+    participant B as Backend replica B
+    participant DB as PostgreSQL
+
+    Note over Patient,B: Patient requests, answered by replica B
+    Patient->>B: GET /api/assessments
+    B->>B: CachingAspect: identities[sub]? miss
+    B->>DB: find user by identity
+    DB-->>B: role PATIENT, status ACTIVE
+    B->>B: putIfCurrent (epoch unchanged) → stored
+    Patient->>B: GET /api/assessments (again)
+    B->>B: hit: no database query
+
+    Note over Admin,DB: An admin deactivates the patient on replica A
+    Admin->>A: POST /api/admin/users/{id}/deactivate
+    A->>DB: BEGIN, update status, pg_notify(cache, sub)
+    A->>DB: COMMIT
+    DB-->>B: NOTIFY delivered only after the commit
+    B->>B: evict identities[sub] (remote), epoch + 1
+    A->>A: afterCommit: evict identities[sub] (local)
+
+    Patient->>B: GET /api/assessments
+    B->>B: miss
+    B->>DB: find user by identity
+    DB-->>B: status DEACTIVATED
+    B-->>Patient: 403 account-deactivated
+
+    Note over B,DB: If B's listening connection drops, B empties every cache before listening again
