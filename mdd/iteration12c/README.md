@@ -424,7 +424,11 @@ flowchart TB
 3. **Backend: invitations.** `admin-api.yaml` (invitation part), `UserInvitation`, `InvitationService`,
    `InvitationEmailListener`, `POST /api/me/invitation`, `BootstrapAdminInitializer`,
    `ADMIN_BOOTSTRAP_EMAIL` and `INVITATION_VALIDITY` (default `7d`). *Done: `V8`, `APP_PUBLIC_URL`;
-   the invitee may correct their name when accepting. 216 backend tests pass.*
+   the invitee may correct their name when accepting. 216 backend tests pass. Added after local
+   testing: patient onboarding is refused (`invitation-pending`) while the email has a usable
+   invitation; a public `POST /api/invitations/lookup` gives the sign-in page the role and email,
+   so Hanko opens in registration mode with the email filled in; every active administrator is
+   emailed when a doctor waits for verification.*
 4. **Backend: admin operations and views.** Deactivate (handing on the doctor's open reports, and
    the last-admin rule), reactivate, verify, users, audit events, overview. Every operation carries
    `@AuditedAccess` with the new `ResourceType` values. *Done: `V9`; 229 backend tests pass.*
