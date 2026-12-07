@@ -76,6 +76,9 @@ All `/api/admin/**` endpoints require the `ADMIN` role in `SecurityConfig`. The 
 | `invitation-invalid` | 400 | Unknown, used, revoked or expired token. One code for all four, so the API does not reveal which tokens exist. |
 | `invitation-email-mismatch` | 403 | The signed-in verified email is not the invited one |
 | `license-number-taken` | 409 | Another doctor already has that licence number |
+| `invalid-invitation` | 400 | Invalid invite: bad email or name, a doctor without a specialty, an administrator with one |
+| `invitation-not-found` | 404 | Resend or revoke of an unknown invitation |
+| `invitation-not-pending` | 409 | Resend or revoke of an accepted or revoked invitation |
 | `self-deactivation` | 409 | An admin deactivates their own account |
 | `last-admin` | 409 | Deactivating the last active admin |
 | `account-deactivated` | 403 | Any request from a deactivated account except `GET /api/me` |
@@ -99,9 +102,11 @@ All `/api/admin/**` endpoints require the `ADMIN` role in `SecurityConfig`. The 
 - **The last-admin rule holds under concurrency.** Deactivating an admin locks the active admin rows
   (`SELECT … FOR UPDATE`) before counting, so two admins cannot deactivate each other at the same time.
 - **Bootstrap runs once per environment.** On startup, if `ADMIN_BOOTSTRAP_EMAIL` is set and no active
-  admin exists, the backend revokes any pending bootstrap invitation and issues a new one. A
-  PostgreSQL advisory lock stops two replicas from both issuing one. Once an admin exists, the setting
-  does nothing. The address must not already belong to a patient (`account-exists`).
+  admin exists, the backend invites that address as the first admin. A PostgreSQL advisory lock
+  serialises replicas, and a bootstrap invitation younger than 10 minutes is kept, so replicas
+  starting together send one link. A later restart replaces an older bootstrap invitation, so a lost
+  or expired link can be recovered by restarting. Once an admin exists, the setting does nothing.
+  An address that already has an account is skipped with a warning.
 - **No health data in admin views.** The user list shows name, email, role, status, creation date and,
   for doctors, specialty, licence number and verification. The audit rows hold ids and codes only, as
   in Iteration 6 Part B. The overview shows counts only.
@@ -417,7 +422,8 @@ flowchart TB
    `APP_PUBLIC_URL`, which comes with the invitations; 198 backend tests pass.*
 3. **Backend: invitations.** `admin-api.yaml` (invitation part), `UserInvitation`, `InvitationService`,
    `InvitationEmailListener`, `POST /api/me/invitation`, `BootstrapAdminInitializer`,
-   `ADMIN_BOOTSTRAP_EMAIL` and `INVITATION_VALIDITY` (default `7d`).
+   `ADMIN_BOOTSTRAP_EMAIL` and `INVITATION_VALIDITY` (default `7d`). *Done: `V8`, `APP_PUBLIC_URL`;
+   the invitee may correct their name when accepting. 216 backend tests pass.*
 4. **Backend: admin operations and views.** Deactivate (handing on the doctor's open reports, and
    the last-admin rule), reactivate, verify, users, audit events, overview. Every operation carries
    `@AuditedAccess` with the new `ResourceType` values.
