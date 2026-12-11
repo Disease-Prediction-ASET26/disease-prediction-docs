@@ -1,5 +1,8 @@
 # MDD Iteration 12b — Specialty routing and the doctor inbox (AI + backend, FR-P4, FR-D1)
 
+See the [Iteration 12c follow-on](../iteration12c/report-review-wiring.md) for the current
+patient send action, React inbox and review, and patient readback.
+
 Design and model-to-code record for the specialty-routing slice. It wires a completed patient
 assessment to the right specialist by specialty, gives the doctor an inbox to review the report,
 and sends the doctor's clinical notes back to the patient, so communication runs both ways.
