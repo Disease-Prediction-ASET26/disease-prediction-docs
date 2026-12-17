@@ -77,7 +77,7 @@ that makes the design cleaner, not a label bolted on.
   class diagram. New reactions to report events can be added without changing the
   report logic.
 
-### Alex R — Chain of Responsibility + Template Method (Java backend)
+### Alex R — Chain of Responsibility (Java backend)
 
 **Chain of Responsibility (Behavioral)** — `service/redflag/` (`RedFlagHandler`
 - concrete handlers)
@@ -86,13 +86,10 @@ that makes the design cleaner, not a label bolted on.
 - *Why:* Directly models the emergency red-flag intercept (Use Case 2). Rules are
   checked in sequence and can be added/reordered without touching the others.
 
-**Template Method (Behavioral)** — `service/AssessmentProcessor.java` +
-`StandardAssessmentProcessor`
-- *What:* A fixed `process()` skeleton (validate → check red flags → predict →
-  finalise) with overridable steps.
-- *Why:* Every assessment follows the same lifecycle, but individual steps may
-  vary. Template Method enforces the invariant order while allowing step
-  customisation.
+The earlier Template Method demo (`AssessmentProcessor` and
+`StandardAssessmentProcessor`) was removed in December 2026 after confirming it
+had no runtime callers. The MDD Iteration 2 notes retain the implementation
+history; the active request path is documented in the backend README.
 
 ### Alex P — Strategy + Factory Method (Python prediction service)
 

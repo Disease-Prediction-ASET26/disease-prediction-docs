@@ -132,8 +132,9 @@ Traefik, so OCI exposes no inbound web ports. Authelia, Argo CD, and Grafana
 have public hostnames. Argo CD and Grafana use native OpenID Connect (OIDC)
 with Authelia. Disease Prediction uses `dev.pocket-doc.app` for dev and
 `health.pocket-doc.app` for production. Both frontend routes and their proxied
-APIs are public without login. Hanko is prepared for app authentication, but the
-app does not yet use it. See the GitOps [Hanko guide](https://github.com/Disease-Prediction-ASET26/disease-prediction-gitops/blob/main/docs/operations/hanko.md).
+APIs have public hostnames; the frontend requires a valid Hanko session for
+backend API calls. See the GitOps [Hanko guide](https://github.com/Disease-Prediction-ASET26/disease-prediction-gitops/blob/main/docs/operations/hanko.md)
+for the login flow, token validation, and environment settings.
 
 Each environment has its own frontend and backend on Oracle and model service
 on Proxmox. Each backend uses Tailscale to reach its model service and the
