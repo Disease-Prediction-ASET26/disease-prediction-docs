@@ -20,6 +20,7 @@ keeps the editable source. See `MDD_ITERATIONS.md` and `MDD_ITERATIONS_FE_PLAN.m
 | 12a — Pocket Doc app shell and role workspaces (React), first part of roadmap Iteration 12 | `iteration12a/` | `app_shell_class`, `workspace_routing`, `baseline_vs_refined` |
 | 12b — Specialty routing and the doctor inbox (AI + backend) | `iteration12b/` | `routing_class`, `routing_sequence`, `baseline_vs_refined` |
 | 12c — Admin verification, patient sharing and specialist review | [`iteration12c/`](iteration12c/report-review-wiring.md) | Report review sequence |
+| 12d — Doctor reservations (in progress) | [`iteration12d/`](iteration12d/README.md) | Slot and appointment lifecycle |
 | Roadmap — planned iterations 5–13 | `roadmap/` | `roadmap.png` |
 
 Iterations 8,
