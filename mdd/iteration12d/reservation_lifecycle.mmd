@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Open: Doctor publishes
+    Open --> Withdrawn: Doctor withdraws or is deactivated
+    Open --> Booked: Patient confirms
+    Booked --> Open: Patient cancels before start
+    Booked --> Withdrawn: Doctor cancels or is deactivated
+    Open --> Expired: Start reached
+    Booked --> Past: End reached
