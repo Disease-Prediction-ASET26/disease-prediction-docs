@@ -7,6 +7,7 @@ Use the code repositories for setup steps and operational procedures.
 | --- | --- |
 | System and DevOps overview | [DevOps overview](devops/README.md) |
 | Design diagrams and patterns | [Design index](design/README.md) |
+| Refactoring assignments | [Team refactoring](refactoring/README.md) and [Use of AI](refactoring/README.md#use-of-ai) |
 | MDD iterations | [MDD documents and diagrams](mdd/README.md) |
 | Runtime monitoring (MOP) | [Report and follow-up monitors](mop/README.md) |
 | Bonus AOP component (method cache) | [Bonus AOP](bonus-aop/README.md) |
