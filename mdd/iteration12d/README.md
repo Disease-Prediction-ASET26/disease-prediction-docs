@@ -6,6 +6,10 @@ time they can commit to. A patient chooses the doctor and time, confirms once an
 appointment in both workspaces. The first release is complete when either party can cancel and
 both calendars reflect the outcome after refresh.
 
+Doctors publish a whole day at once and patients search by month. See
+[Doctor schedules and patient booking](calendar-improvements.md) for the plan, the decisions made
+while building it, the test results and screenshots.
+
 ## Try the first implementation
 
 1. Start the backend normally. Flyway applies V10 and V11. Under **Admin ? Invitations**,
@@ -13,10 +17,12 @@ both calendars reflect the outcome after refresh.
    enter the public clinic name and address. Acceptance saves it to the doctor's profile.
    Existing doctors inherit their latest usable slot address or Demo Clinic Copou.
    See the [backend setup](../../../disease-prediction-be/README.md#appointments).
-2. As a verified doctor, open **Schedule**, select a future date under **Week starting**,
-   choose a time and publish. The selected date is also the day of publication.
+2. As a verified doctor, open **Schedule** and choose **Add slots**. Pick a publication date, enter
+   one or more time ranges, switch off the times you do not want and publish them together.
+   **Single slot** publishes one time. The publication date is separate from the week on screen.
 3. In a separate patient session, open **Appointments** and choose **Find a specialist**.
-   Select the same week and specialty. Confirm the visit and check **My visits**.
+   Move to the month, filter by specialty and select dates to narrow the list. Choose a time,
+   check the details and confirm. The visit appears in **My visits**.
 4. Refresh the doctor's schedule. The patient's name should occupy the slot. Cancel as the
    patient and verify the time reopens. Book again and cancel as the doctor to close the slot.
 
@@ -106,9 +112,10 @@ user and the slot. Never accept a caller-supplied patient or doctor identity on 
 | Method and path | Actor and behavior |
 | --- | --- |
 | `POST /api/doctor/slots` | Active verified doctor publishes `startsAt` with explicit offset. Return 201 and the slot. |
+| `POST /api/doctor/slots/batch` | Active verified doctor publishes up to 50 distinct starts of one clinic day. Return 200 with created and skipped starts. Invalid input creates nothing. |
 | `DELETE /api/doctor/slots/{slotId}` | Owning doctor withdraws an open future slot. Return 204. A booked slot returns 409. |
-| `GET /api/doctor/schedule?from=&to=` | Owning doctor sees open slots, bookings and cancellations for the interval. |
-| `GET /api/availability?specialty=&from=&to=` | Patient sees open future slots with slot ID, doctor display name, specialty, times and clinic details. |
+| `GET /api/doctor/schedule?from=&to=` | Owning doctor sees open slots, bookings, cancellations and the future times they closed. |
+| `GET /api/availability?specialty=&from=&to=` | Patient sees open future slots with slot ID, opaque doctor ID, doctor display name, specialty, times and clinic details. |
 | `POST /api/appointments` | Patient submits `slotId` and `requestId`. Return 201 with the confirmed appointment, or 200 for a replay. |
 | `GET /api/appointments?from=&to=` | Patient sees only their own appointments, including cancellations. |
 | `POST /api/appointments/{id}/cancel` | Either participant cancels. Return the updated record. Repeating cancellation leaves the original actor and time intact. |
