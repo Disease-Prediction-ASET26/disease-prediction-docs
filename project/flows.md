@@ -68,7 +68,7 @@ stateDiagram-v2
 The patient reads the specialist's notes through the saved assessment. Doctors can open and review
 only assigned reports. Administrators control eligibility; the admin console does not provide
 general access to clinical notes. Runtime monitors check report and follow-up transitions. The
-[monitoring lab report](../../organizatorial/mop/) explains these checks.
+[monitoring lab report](../organizatorial/mop.md) explains these checks.
 
 ## Appointment booking
 
@@ -84,5 +84,5 @@ explicit intent to reopen. Retry handling preserves the booking request identity
 lost.
 
 Booking a visit does not send an assessment report. Sharing a report does not book a visit. The
-[appointment lab record](../../organizatorial/mdd/iteration12d/) contains the model, interface
+[appointment lab record](../organizatorial/mdd/iteration12d/) contains the model, interface
 evidence, and known verification limits.
