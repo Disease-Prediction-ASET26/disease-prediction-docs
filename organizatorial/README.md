@@ -1,23 +1,18 @@
-# Lab work and team information
+# Lab records
 
-Use this index to review the university deliverables. The [project folder](../project/) explains the
-current application. Implementation repositories own commands and runtime configuration.
+These are the original lab documents and artifacts, moved together. Their content, recorded test
+results, and plans are retained. Links follow the new locations. Use the
+[project overview](../project/) for current implementation scope and the
+[architecture](../project/architecture.md) for the running design.
 
-| Deliverable                                     | Start here                                       |
-| ----------------------------------------------- | ------------------------------------------------ |
-| Team and project assignment                     | [Team information](team.md)                      |
-| Requirements and use-case identifiers           | [Project requirements](../project/requirements/) |
-| Research and references                         | [State of the art](research/)                    |
-| Design patterns and architecture models         | [Design](design/)                                |
-| Lab 5, problem 1: model-driven development      | [MDD iterations](mdd/)                           |
-| Lab 5, problem 2: Eclipse Modeling Framework    | [EMF model](models/emf/)                         |
-| Lab 5, problem 3: business process model        | [BPMN model](models/bpmn/)                       |
-| Aspect-oriented data-access guard               | [MDD iteration 6](mdd/iteration6/)               |
-| Bonus cache design and its implementation limit | [Bonus AOP](bonus-aop/)                          |
-| Lab 9: runtime workflow monitors                | [MOP report](mop/)                               |
-| Test coverage and recorded evidence             | [Testing](testing/)                              |
-| Recorded use of AI tools                        | [AI use](ai-use.md)                              |
-
-Models are lab artifacts, not generated descriptions of every current class. Follow each report's
-scope and limits. Read the [current architecture](../project/architecture/) for service and
-deployment boundaries.
+| Lab material                                  | Location                                                                                                    |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Project description and team                  | [Project information](project-info.txt) and [member roles](member-roles.txt)                                |
+| Requirements                                  | [Requirements analysis](requirements.md)                                                                    |
+| Research                                      | [State of the art](state-of-the-art.md)                                                                     |
+| Design patterns and diagrams                  | [Design](design/)                                                                                           |
+| Model-driven development iterations and plans | [MDD](mdd/)                                                                                                 |
+| Runtime monitoring                            | [MOP report](mop.md)                                                                                        |
+| Aspect-oriented cache component               | [Bonus AOP](bonus-aop/)                                                                                     |
+| Business process and domain models            | [Models](models/)                                                                                           |
+| Recorded tests                                | [Functional tests](testing/functional-tests.md) and [non-functional tests](testing/non-functional-tests.md) |

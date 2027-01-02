@@ -1,27 +1,15 @@
 # Disease Prediction documentation
 
-Pocket Doc is a university project for symptom assessment, specialist report review, and appointment
-booking. Start here to understand the project or find its lab work. Each implementation repository
-owns its commands and procedures.
+Use this repository to understand the project and review our lab work. Each implementation
+repository owns its setup, commands, configuration, and operating procedures.
 
-## Start here
+| Read about                                                | Start here                              |
+| --------------------------------------------------------- | --------------------------------------- |
+| Product behavior, current scope, and repository ownership | [Project overview](project/)            |
+| Components, clusters, access, and telemetry               | [Architecture](project/architecture.md) |
+| Assessments, specialist review, and appointments          | [Application flows](project/flows.md)   |
+| Builds, releases, and deployment                          | [Delivery](project/delivery.md)         |
+| Lab reports, requirements, research, and models           | [Lab records](organizatorial/)          |
 
-| Reader task                                 | Documentation                               |
-| ------------------------------------------- | ------------------------------------------- |
-| Understand the product and its limits       | [Project overview](project/)                |
-| Understand components and hosting           | [Architecture](project/architecture/)       |
-| Follow an assessment, report, or booking    | [Application flows](project/flows/)         |
-| Understand builds, releases, and deployment | [Delivery overview](project/delivery/)      |
-| Find the repository for a task              | [Repository map](project/repositories/)     |
-| Contribute code or documentation            | [Contribution guide](project/contributing/) |
-| Review lab submissions and models           | [Lab index](organizatorial/)                |
-
-## Documentation ownership
-
-The [project folder](project/) explains shared behavior and design. The
-[organizatorial folder](organizatorial/) contains team and lab deliverables. Use the
-[repository map](project/repositories/) for setup, tests, configuration, deployment, recovery, and
-teardown commands.
-
-Use the shared [documentation standard](project/contributing/documentation.md) when adding or
-changing a page.
+Project explanations are kept as pages in `project/`. Lab records keep their original content in
+`organizatorial/`; their dates, plans, and test results describe the work when it was recorded.

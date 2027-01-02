@@ -1,10 +1,8 @@
 # Model artifacts
 
-These are the separate lab modeling deliverables:
+This folder contains the BPMN process model and the EMF domain model.
 
-- [Eclipse Modeling Framework model](emf/): metamodel, generator model, instance, and diagram.
-- [Business Process Model and Notation model](bpmn/): collaboration model and rendered document.
+- [BPMN symptom-assessment process](bpmn/README.md)
+- [EMF assessment model](emf/README.md)
 
-They describe the assessment domain and process. They are not used to generate the running backend.
-The backend's API code is generated from OpenAPI instead. See [MDD](../mdd/) for the development
-slices and [architecture](../../project/architecture/) for the current service boundaries.
+The MDD plans and their iteration diagrams are in [mdd](../mdd/README.md).
